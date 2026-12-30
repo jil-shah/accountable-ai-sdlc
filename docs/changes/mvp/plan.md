@@ -1,6 +1,6 @@
 # Accountable MVP implementation plan
 
-Build the local CRM for internal sales staff and managers. The main workflow starts at a customer organization, where a salesperson can see its contacts, deals, and next follow-up, then open a deal to review or update it. Use Follow-up Desk as the visual reference for the Dashboard and Pipeline. [Intent](intent.md) · [Specification](spec.md) · [Technology stack](TECH_STACK.md) · [Selected mockup](mockups/follow-up-desk.html)
+Build the local CRM for internal sales staff and managers. The main workflow starts at a customer organization, where a salesperson can see its contacts, deals, and next follow-up, then open a deal to review or update it. Use Follow-up Desk as the visual reference for the Dashboard and Pipeline. [Intent](intent.md) · [Specification](../../spec.md) · [Technology stack](../../TECH_STACK.md) · [Selected mockup](../../mockups/follow-up-desk.html)
 
 ## Files that change
 

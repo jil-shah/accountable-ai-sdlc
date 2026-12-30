@@ -43,7 +43,7 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 ### Look and feel
 
-The look follows the [Accountable brand guidelines](../.claude/skills/brand/SKILL.md), which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
+The look follows the [Accountable brand guidelines](../../../.claude/skills/brand/SKILL.md), which take priority over any general design guidance. The MVP is light mode, designed for a laptop or desktop screen.
 
 ## Affected users and systems
 
@@ -53,7 +53,7 @@ The look follows the [Accountable brand guidelines](../.claude/skills/brand/SKIL
 
 ## Constraints
 
-- Use the technology in [the tech stack](TECH_STACK.md).
+- Use the technology in [the tech stack](../../TECH_STACK.md).
 - First-time setup documents Node.js 24 or later with npm, uv, Python 3.12, and desktop Google Chrome for the browser walkthrough. Internet access is allowed during setup to install prerequisites and dependencies. Once set up, `npm run dev` starts the app on macOS, Linux and Windows, and the app can start and be used offline.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - The documented `npm run seed` command resets local data to the sample data.
