@@ -1,8 +1,33 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
+import { normalizePath } from 'vite'
 import { defineConfig } from 'vitest/config'
 
+const themeStyles = normalizePath(fileURLToPath(new URL('./src/styles/theme.css', import.meta.url)))
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'inline-theme-palette',
+      // Keep the palette available to the bootstrap before Vite's app assets load.
+      transformIndexHtml: {
+        order: 'post',
+        handler: (html) =>
+          html.replace(
+            '<!-- theme-palette -->',
+            () => `<style>\n${readFileSync(themeStyles, 'utf8')}</style>`,
+          ),
+      },
+      handleHotUpdate({ file, server }) {
+        if (file === themeStyles) {
+          server.ws.send({ type: 'full-reload' })
+          return []
+        }
+      },
+    },
+  ],
   test: {
     coverage: {
       provider: 'v8',

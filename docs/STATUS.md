@@ -77,6 +77,10 @@ The dark mode walkthrough in desktop Chrome checked all five sections, organizat
 
 Chrome checks measured text contrast for chart axes and tooltips, stage headers, a lifted pipeline card, dialogs, form placeholders, and loading, error and validation messages. The chart axis labels measured 10.66:1 and the tooltip text measured 8.93:1. The other sampled text pairs reached at least 6.40:1. At 1090 × 850, the dark Pipeline scrolled to Lost without horizontal page overflow.
 
+The appearance browser test pauses the entry module on reload to check the saved dark page background and browser theme color before React renders. It measures contrast from the axis labels and tooltip text that Chart.js draws on the canvas. A separate Chrome check verified both modes paint correctly in the production build with the app assets blocked.
+
+For the first-paint and chart contrast fixes, the default full run hit time limits in existing tests. `npm run check:quick` passed with one Vitest worker, and all nine Chrome tests passed with Playwright's `--timeout=120000` option.
+
 For dark mode, `npm run check` passed formatting, lint, type and secret checks, all 46 pytest tests, all 30 Vitest tests and all nine Chrome tests. Backend coverage was 94.41%. Frontend coverage was at least 84.97% on all four measures. The shared Playwright fixture has a separate timeout for service setup. The startup and reset test uses Playwright's longer timeout because it starts both services twice and runs the sample reset.
 
 On Windows, the frontend build and all 54 automated tests passed. The headed Chrome walkthrough used a loopback-only connection and a separate database. It covered all five sections, a keyboard move to Won, logging an activity, and completing its follow-up. The browser console showed no errors. The reset command restored the sample records in the walkthrough database.

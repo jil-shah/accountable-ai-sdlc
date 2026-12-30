@@ -15,7 +15,6 @@
   --radius: 14px;
   --gap: 16px;
   color: var(--ink);
-  background: var(--background);
   font-family: 'Instrument Sans', sans-serif;
   font-synthesis: none;
 }

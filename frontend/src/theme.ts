@@ -2,14 +2,6 @@ export type Theme = 'light' | 'dark'
 
 const preferenceKey = 'accountable-theme'
 
-export function readTheme(): Theme {
-  try {
-    return localStorage.getItem(preferenceKey) === 'dark' ? 'dark' : 'light'
-  } catch {
-    return 'light'
-  }
-}
-
 export function saveTheme(theme: Theme) {
   try {
     localStorage.setItem(preferenceKey, theme)

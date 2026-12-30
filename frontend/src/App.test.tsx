@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
-import { applyTheme, readTheme } from './theme'
+import { applyTheme } from './theme'
 
 afterEach(() => {
   cleanup()
@@ -15,11 +15,10 @@ afterEach(() => {
 it('announces and changes the theme from the shared navigation on an unknown route', async () => {
   const user = userEvent.setup()
   vi.stubGlobal('localStorage', undefined)
-  const theme = readTheme()
-  applyTheme(theme)
+  applyTheme('light')
   render(
     <MemoryRouter initialEntries={['/unknown']}>
-      <App initialTheme={theme} />
+      <App initialTheme="light" />
     </MemoryRouter>,
   )
 

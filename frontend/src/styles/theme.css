@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  background: var(--background);
   --primary-ink: #073b4c;
   --ink: var(--primary-ink);
   --muted: #46636d;

@@ -116,7 +116,7 @@ A $10,000 USD deal in Proposal adds $10,000 to open pipeline value and the Propo
 
 The Dashboard and Pipeline follow the [Follow-up Desk layout](mockups/follow-up-desk.html) in both modes. Its [desktop reference](mockups/follow-up-desk.png) shows the light appearance. The [brand guidelines](../.claude/skills/brand/SKILL.md) cover typography and color.
 
-Light mode is the default regardless of the device's appearance setting. A keyboard-accessible toggle in the shared left navigation switches between light and dark mode on every page, including record details and the unknown-route page. The app remembers the choice in the same browser profile across reloads, tab closures and browser restarts. The selected mode applies to the entire interface, including charts, dialogs and messages.
+Light mode is the default regardless of the device's appearance setting. A keyboard-accessible toggle in the shared left navigation switches between light and dark mode on every page, including record details and the unknown-route page. The app remembers the choice in the same browser profile across reloads, tab closures and browser restarts, and uses it from the first paint. The selected mode applies to the entire interface, including charts, dialogs and messages.
 
 - Instrument Sans is the main typeface. JetBrains Mono sets figures and dates. The frontend bundles both fonts and their licenses.
 - Light mode retains the original appearance with the toggle added. It uses Midnight (`#073B4C`) text, white rounded panels and cards, and a light page background (`#F0F4F5`). Dark mode uses Sea Mist (`#CDD8DB`) text, black rounded panels and cards, and a dark page background (`#04232E`).
@@ -145,4 +145,4 @@ Run `npm test` from the repository root for pytest, Vitest and Playwright in des
 5. Check the browser console for errors. Verify the sample reset against a disposable database.
 6. Open the app in a fresh browser profile with the device set to dark and verify that the app starts in light mode. Switch modes from the left navigation and check the result across sections, record details and an unknown route. Check dark-mode text contrast in charts, dialogs and messages. Check that the choice survives a reload and a browser restart in the same profile.
 
-The browser suite verifies that the appearance toggle changes the mode and remembers the selection after a reload. The Dashboard and Pipeline screenshots for both modes are kept in `docs/changes/dark-mode/`.
+The browser suite verifies that the appearance toggle changes the mode, the saved appearance is visible before the app code loads after a reload, and the chart's drawn axis and tooltip text meet dark-mode contrast requirements. The Dashboard and Pipeline screenshots for both modes are kept in `docs/changes/dark-mode/`.
