@@ -1,1 +1,2 @@
 - Flag any code that implements behavior `docs/spec.md` does not describe.
+- Check changes against the [coding standards](STANDARDS.md).

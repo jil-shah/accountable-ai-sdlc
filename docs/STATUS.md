@@ -2,6 +2,8 @@
 
 The [product specification](spec.md) describes the current CRM. Each change keeps its intent and plan in `docs/changes/<branch name>/`. The original MVP documents now live in `docs/changes/mvp/`.
 
+The [agent instructions](../AGENTS.md) and [review checklist](REVIEW.md) now refer to the same [coding standards](STANDARDS.md).
+
 The local CRM has five sections. Organizations, contacts, deals, activities, follow-ups, and pipeline order are saved in SQLite. Dashboard figures and pipeline changes use the same sales rules. The Dashboard and Pipeline follow the [Follow-up Desk mockup](mockups/follow-up-desk.html).
 
 Record IDs now stay retired after deletion or a sample reset. Existing records keep their IDs when the app upgrades the database. Pipeline columns accept drops across their full width and at the footer. Activity forms reject nonexistent local times during daylight-saving changes and preserve the recorded occurrence of a repeated hour when editing other fields.

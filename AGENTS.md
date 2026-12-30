@@ -7,6 +7,7 @@ Read [`docs/spec.md`](docs/spec.md) first. It is the source of truth for the who
 Each change has a folder at `docs/changes/<branch name>/` containing `intent.md` for the problem and desired outcome and `plan.md` for the implementation steps. Use `git branch --show-current` to identify the current branch. Within `docs/changes/`, read only the current branch's folder. If it doesn't exist, skip the other folders.
 
 - [`docs/TECH_STACK.md`](docs/TECH_STACK.md) describes the technology stack.
+- [`docs/STANDARDS.md`](docs/STANDARDS.md) defines the coding standards to follow.
 - [`docs/STATUS.md`](docs/STATUS.md) covers progress, setup and verification.
 - [`docs/REVIEW.md`](docs/REVIEW.md) lists review checks.
 
