@@ -4,7 +4,6 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
-const require = createRequire(import.meta.url)
 const environment = resolve(root, process.env.UV_PROJECT_ENVIRONMENT ?? '.venv')
 const python = resolve(environment, process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 
@@ -32,9 +31,26 @@ export function startApi(env = process.env, stdio) {
 }
 
 export function startJs(packageName, bin, args, cwd = root, env, stdio) {
+  const require = createRequire(resolve(cwd, 'package.json'))
   const manifest = require.resolve(packageName + '/package.json')
   const entry = require(manifest).bin
   return start(process.execPath, [resolve(manifest, '..', typeof entry === 'string' ? entry : entry[bin]), ...args], cwd, env, stdio)
+}
+
+export async function runAll(steps) {
+  let status = 0
+  for (const [name, launch] of steps) {
+    console.log(`\nRunning ${name}`)
+    try {
+      const result = await launch().finished
+      if (result) console.error(`${name} failed (exit ${result})`)
+      status ||= result
+    } catch (error) {
+      console.error(error.message)
+      status ||= 1
+    }
+  }
+  return status
 }
 
 export function startWeb(env, stdio) {

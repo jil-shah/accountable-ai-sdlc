@@ -1,5 +1,10 @@
 export const stageDefaults = {
-  New: 1000, Qualified: 2500, Proposal: 5000, Negotiation: 7500, Won: 10000, Lost: 0,
+  New: 1000,
+  Qualified: 2500,
+  Proposal: 5000,
+  Negotiation: 7500,
+  Won: 10000,
+  Lost: 0,
 } as const
 export type Stage = keyof typeof stageDefaults
 export type Cents = number | string
@@ -53,5 +58,7 @@ export function closeDate(deal: Deal) {
 }
 
 export function isOverdueDeal(deal: Deal, today: string) {
-  return !isClosed(deal.stage) && deal.expected_close_date !== null && deal.expected_close_date < today
+  return (
+    !isClosed(deal.stage) && deal.expected_close_date !== null && deal.expected_close_date < today
+  )
 }

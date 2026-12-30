@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# Only the working tree contains local secrets and generated dependencies.
+[[allowlists]]
+description = "Local .env and generated tool, dependency and build directories"
+paths = [
+    '''^\.env$''',
+    '''(^|[\\/])(node_modules|\.venv|\.cache|\.ruff_cache|__pycache__|coverage|test-results|playwright-report)[\\/]''',
+    '''^frontend[\\/]dist[\\/]''',
+]

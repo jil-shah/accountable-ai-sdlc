@@ -1,5 +1,5 @@
 export const statuses = ['Lead', 'Qualified', 'Customer'] as const
-export type ContactStatus = typeof statuses[number]
+export type ContactStatus = (typeof statuses)[number]
 
 export interface Contact {
   id: number
@@ -12,6 +12,9 @@ export interface Contact {
   job_title: string | null
 }
 
-export function contactsForOrganization<T extends Pick<Contact, 'organization_id'>>(contacts: T[], organization: string) {
+export function contactsForOrganization<T extends Pick<Contact, 'organization_id'>>(
+  contacts: T[],
+  organization: string,
+) {
   return contacts.filter((contact) => String(contact.organization_id) === organization)
 }

@@ -5,13 +5,22 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
-from .db import contacts, deals, get_engine, insert_record, organizations, write_transaction
+from .db import (
+    contacts,
+    deals,
+    get_engine,
+    insert_record,
+    organizations,
+    write_transaction,
+)
 from .records import Name, RecordId, ShortText, check_organization, get_record, problem
 
 router = APIRouter(prefix="/api/contacts")
 Database = Annotated[Engine, Depends(get_engine)]
 Status = Literal["Lead", "Qualified", "Customer"]
-query = select(contacts, organizations.c.name.label("organization_name")).join(organizations)
+query = select(contacts, organizations.c.name.label("organization_name")).join(
+    organizations
+)
 
 
 class ContactInput(BaseModel):
@@ -27,7 +36,13 @@ class ContactInput(BaseModel):
     def validate_email(cls, value):
         if value:
             local, separator, domain = value.partition("@")
-            if not local or not separator or not domain or "@" in domain or any(c.isspace() for c in value):
+            if (
+                not local
+                or not separator
+                or not domain
+                or "@" in domain
+                or any(c.isspace() for c in value)
+            ):
                 raise ValueError("Enter a valid email address.")
         return value or None
 
@@ -70,13 +85,22 @@ def edit_contact(record_id: int, body: ContactInput, engine: Database):
         existing = get_contact(connection, record_id)
         check_organization(connection, body.organization_id, organizations)
         if body.organization_id != existing["organization_id"]:
-            linked = connection.scalars(select(deals.c.name).where(
-                deals.c.main_contact_id == record_id, deals.c.organization_id != body.organization_id,
-            ).order_by(deals.c.name)).all()
+            linked = connection.scalars(
+                select(deals.c.name)
+                .where(
+                    deals.c.main_contact_id == record_id,
+                    deals.c.organization_id != body.organization_id,
+                )
+                .order_by(deals.c.name)
+            ).all()
             if linked:
                 message = f"Change or clear the main contact on {', '.join(linked)} before reassigning this contact."
                 problem(409, message, organization_id=message)
-        connection.execute(contacts.update().where(contacts.c.id == record_id).values(**body.model_dump()))
+        connection.execute(
+            contacts.update()
+            .where(contacts.c.id == record_id)
+            .values(**body.model_dump())
+        )
         return get_contact(connection, record_id)
 
 
@@ -87,7 +111,7 @@ def preview_deletion(record_id: int, engine: Database):
     return {
         "allowed": True,
         "message": "This clears the main-contact link on any linked deals and keeps those deals and their timelines. "
-                   "It deletes this contact’s activities and follow-ups.",
+        "It deletes this contact’s activities and follow-ups.",
     }
 
 

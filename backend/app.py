@@ -2,8 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .clock import local_now
 from . import activities, contacts, dashboard, deals, organizations
+from .clock import local_now
 from .db import make_engine
 from .seed import initialize
 

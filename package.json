@@ -5,6 +5,9 @@
   "engines": { "node": ">=24" },
   "workspaces": ["frontend"],
   "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "node scripts/check.mjs --format",
     "dev": "node scripts/dev.mjs",
     "seed": "node scripts/seed.mjs",
     "test": "node scripts/test.mjs"

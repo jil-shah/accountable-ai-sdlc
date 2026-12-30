@@ -4,8 +4,16 @@ from sqlalchemy import select
 
 from .clock import local_now, timestamp
 from .db import (
-    activities, contacts, deals, initialize_record_ids, initialized, insert_record,
-    make_engine, metadata, organizations, write_transaction,
+    activities,
+    contacts,
+    deals,
+    initialize_record_ids,
+    initialized,
+    insert_record,
+    make_engine,
+    metadata,
+    organizations,
+    write_transaction,
 )
 from .deal_rules import CLOSED_STAGES, STAGE_DEFAULTS
 
@@ -13,12 +21,24 @@ from .deal_rules import CLOSED_STAGES, STAGE_DEFAULTS
 def sample_data(connection, now):
     today = now.date()
     companies = [
-        ("Northstar Supply", "Wholesale", "Regional distributor expanding its Midwest operation."),
+        (
+            "Northstar Supply",
+            "Wholesale",
+            "Regional distributor expanding its Midwest operation.",
+        ),
         ("Atlas Health", "Healthcare", "Coordinate sales with the procurement team."),
         ("Cedar Works", "Manufacturing", "Annual account review in the spring."),
-        ("Studio Finch", "Professional services", "Start with the design operations team."),
+        (
+            "Studio Finch",
+            "Professional services",
+            "Start with the design operations team.",
+        ),
         ("Harbor House", "Hospitality", "Planning a second location."),
-        ("Juniper Labs", "Technology", "Evaluating workflow tools for its support team."),
+        (
+            "Juniper Labs",
+            "Technology",
+            "Evaluating workflow tools for its support team.",
+        ),
     ]
     people = [
         ("Maya Chen", "Customer", "Operations Director"),
@@ -30,16 +50,34 @@ def sample_data(connection, now):
     ]
     organization_ids = []
     contact_ids = []
-    for (name, industry, notes), (person, status, title) in zip(companies, people, strict=True):
+    for (name, industry, notes), (person, status, title) in zip(
+        companies, people, strict=True
+    ):
         domain = name.lower().replace(" ", "") + ".example"
-        organization_id = insert_record(connection, organizations, {
-            "name": name, "industry": industry, "notes": notes, "website": f"https://{domain}",
-        })
+        organization_id = insert_record(
+            connection,
+            organizations,
+            {
+                "name": name,
+                "industry": industry,
+                "notes": notes,
+                "website": f"https://{domain}",
+            },
+        )
         organization_ids.append(organization_id)
-        contact_ids.append(insert_record(connection, contacts, {
-            "name": person, "status": status, "job_title": title, "organization_id": organization_id,
-            "email": f"{person.split()[0].lower()}@{domain}",
-        }))
+        contact_ids.append(
+            insert_record(
+                connection,
+                contacts,
+                {
+                    "name": person,
+                    "status": status,
+                    "job_title": title,
+                    "organization_id": organization_id,
+                    "email": f"{person.split()[0].lower()}@{domain}",
+                },
+            )
+        )
 
     opportunities = [
         ("Studio operations pilot", 3, "New", 8500, 26),
@@ -64,24 +102,62 @@ def sample_data(connection, now):
         closed = stage in CLOSED_STAGES
         position = positions.get(stage, 0)
         positions[stage] = position + 1
-        deal_ids.append(insert_record(connection, deals, {
-            "name": name, "organization_id": organization_ids[company], "main_contact_id": contact_ids[company],
-            "stage": stage, "value_cents": dollars * 100, "probability_bps": STAGE_DEFAULTS[stage], "position": position,
-            "expected_close_date": None if closed else date, "actual_close_date": date if closed else None,
-        }))
+        deal_ids.append(
+            insert_record(
+                connection,
+                deals,
+                {
+                    "name": name,
+                    "organization_id": organization_ids[company],
+                    "main_contact_id": contact_ids[company],
+                    "stage": stage,
+                    "value_cents": dollars * 100,
+                    "probability_bps": STAGE_DEFAULTS[stage],
+                    "position": position,
+                    "expected_close_date": None if closed else date,
+                    "actual_close_date": date if closed else None,
+                },
+            )
+        )
 
-    for index, (kind, message, due, owner) in enumerate([
-        ("Email", "Send revised rollout dates", -2, {"deal_id": deal_ids[4]}),
-        ("Call", "Confirm procurement requirements", -1, {"contact_id": contact_ids[1]}),
-        ("Note", "Share reporting estimate", 0, {"deal_id": deal_ids[6]}),
-        ("Call", "Check in on the renewal timeline", 3, {"contact_id": contact_ids[0]}),
-        ("Email", "Confirm pilot team and scope", 6, {"contact_id": contact_ids[3]}),
-        ("Note", "Reviewed warehouse requirements", None, {"deal_id": deal_ids[4]}),
-    ]):
-        insert_record(connection, activities, {
-            **owner, "type": kind, "description": message, "occurred_at": timestamp(now - timedelta(hours=index * 7)),
-            "follow_up_date": today + timedelta(days=due) if due is not None else None,
-        })
+    for index, (kind, message, due, owner) in enumerate(
+        [
+            ("Email", "Send revised rollout dates", -2, {"deal_id": deal_ids[4]}),
+            (
+                "Call",
+                "Confirm procurement requirements",
+                -1,
+                {"contact_id": contact_ids[1]},
+            ),
+            ("Note", "Share reporting estimate", 0, {"deal_id": deal_ids[6]}),
+            (
+                "Call",
+                "Check in on the renewal timeline",
+                3,
+                {"contact_id": contact_ids[0]},
+            ),
+            (
+                "Email",
+                "Confirm pilot team and scope",
+                6,
+                {"contact_id": contact_ids[3]},
+            ),
+            ("Note", "Reviewed warehouse requirements", None, {"deal_id": deal_ids[4]}),
+        ]
+    ):
+        insert_record(
+            connection,
+            activities,
+            {
+                **owner,
+                "type": kind,
+                "description": message,
+                "occurred_at": timestamp(now - timedelta(hours=index * 7)),
+                "follow_up_date": today + timedelta(days=due)
+                if due is not None
+                else None,
+            },
+        )
 
 
 def initialize(engine, *, reset=False, clock=local_now):

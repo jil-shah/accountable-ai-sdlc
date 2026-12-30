@@ -6,4 +6,8 @@ import './styles/activities.css'
 import './styles/pipeline.css'
 import './styles/dashboard.css'
 
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App /></BrowserRouter>)
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+)

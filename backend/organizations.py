@@ -5,7 +5,14 @@ from pydantic import BaseModel, StringConstraints, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 
-from .db import contacts, deals, get_engine, insert_record, organizations, write_transaction
+from .db import (
+    contacts,
+    deals,
+    get_engine,
+    insert_record,
+    organizations,
+    write_transaction,
+)
 from .records import Name, ShortText, get_record, problem
 
 router = APIRouter(prefix="/api/organizations")
@@ -17,7 +24,10 @@ class OrganizationInput(BaseModel):
     name: Name
     website: ShortText | None = None
     industry: ShortText | None = None
-    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=10000)] | None = None
+    notes: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=10000)]
+        | None
+    ) = None
 
     @field_validator("website")
     @classmethod
@@ -27,7 +37,11 @@ class OrganizationInput(BaseModel):
         if value:
             try:
                 parts = urlsplit(value)
-                if parts.scheme in {"http", "https"} and parts.hostname and not any(c.isspace() for c in value):
+                if (
+                    parts.scheme in {"http", "https"}
+                    and parts.hostname
+                    and not any(c.isspace() for c in value)
+                ):
                     return value
             except ValueError:
                 pass
@@ -46,7 +60,11 @@ def get_organization(connection, record_id):
 @router.get("", response_model=list[Organization])
 def list_organizations(engine: Database):
     with engine.connect() as connection:
-        return connection.execute(query.order_by(organizations.c.name, organizations.c.id)).mappings().all()
+        return (
+            connection.execute(query.order_by(organizations.c.name, organizations.c.id))
+            .mappings()
+            .all()
+        )
 
 
 @router.get("/{record_id}", response_model=Organization)
@@ -66,21 +84,29 @@ def create_organization(body: OrganizationInput, engine: Database):
 def edit_organization(record_id: int, body: OrganizationInput, engine: Database):
     with write_transaction(engine) as connection:
         get_organization(connection, record_id)
-        connection.execute(organizations.update().where(organizations.c.id == record_id).values(**body.model_dump()))
+        connection.execute(
+            organizations.update()
+            .where(organizations.c.id == record_id)
+            .values(**body.model_dump())
+        )
         return get_organization(connection, record_id)
 
 
 def deletion(connection, record_id):
     get_organization(connection, record_id)
     counts = [
-        connection.scalar(select(func.count()).select_from(table).where(table.c.organization_id == record_id))
+        connection.scalar(
+            select(func.count())
+            .select_from(table)
+            .where(table.c.organization_id == record_id)
+        )
         for table in (contacts, deals)
     ]
     if any(counts):
         return {
             "allowed": False,
             "message": f"This organization has {counts[0]} linked contacts and {counts[1]} linked deals. "
-                       "Reassign or remove them before deleting the organization.",
+            "Reassign or remove them before deleting the organization.",
         }
     return {"allowed": True, "message": "This permanently deletes the organization."}
 
@@ -97,5 +123,7 @@ def delete_organization(record_id: int, engine: Database):
         preview = deletion(connection, record_id)
         if not preview["allowed"]:
             problem(409, preview["message"])
-        connection.execute(organizations.delete().where(organizations.c.id == record_id))
+        connection.execute(
+            organizations.delete().where(organizations.c.id == record_id)
+        )
     return Response(status_code=204)

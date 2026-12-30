@@ -3,17 +3,24 @@ from datetime import date
 from typing import Literal
 
 Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
-STAGE_DEFAULTS = dict(zip(
-    ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"),
-    (1000, 2500, 5000, 7500, 10000, 0),
-    strict=True,
-))
+STAGE_DEFAULTS = dict(
+    zip(
+        ("New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"),
+        (1000, 2500, 5000, 7500, 10000, 0),
+        strict=True,
+    )
+)
 STAGES = tuple(STAGE_DEFAULTS)
 OPEN_STAGES = STAGES[:4]
 CLOSED_STAGES = STAGES[4:]
 
 
-def transition(stage: Stage, today: date, previous: Mapping | None = None, changes: Mapping | None = None):
+def transition(
+    stage: Stage,
+    today: date,
+    previous: Mapping | None = None,
+    changes: Mapping | None = None,
+):
     previous = previous or {}
     changes = changes or {}
     old_stage = previous.get("stage")
@@ -61,7 +68,9 @@ def deal_totals(records: Iterable[Mapping]):
             name: {
                 "count": stage["count"],
                 "value_cents": stage["value_cents"],
-                "expected_cents": (stage["weighted"] + 5000) // 10000 if name in OPEN_STAGES else None,
+                "expected_cents": (stage["weighted"] + 5000) // 10000
+                if name in OPEN_STAGES
+                else None,
             }
             for name, stage in stages.items()
         },

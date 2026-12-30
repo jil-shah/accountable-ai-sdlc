@@ -3,25 +3,42 @@ from pathlib import Path
 
 from fastapi import Request
 from sqlalchemy import (
-    Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer,
-    MetaData, String, Table, Text, URL, create_engine, event, func, select,
+    URL,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+    event,
+    func,
+    select,
 )
 
 metadata = MetaData()
 
 initialized = Table(
-    "initialized", metadata,
+    "initialized",
+    metadata,
     Column("id", Integer, primary_key=True),
 )
 
 record_ids = Table(
-    "record_ids", metadata,
+    "record_ids",
+    metadata,
     Column("table_name", String, primary_key=True),
     Column("last_id", Integer, nullable=False),
 )
 
 organizations = Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     Column("website", String),
@@ -30,9 +47,15 @@ organizations = Table(
 )
 
 contacts = Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    ),
     Column("name", String, nullable=False),
     Column("email", String),
     Column("phone", String),
@@ -42,10 +65,18 @@ contacts = Table(
 )
 
 deals = Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
-    Column("main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    ),
+    Column(
+        "main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True
+    ),
     Column("name", String, nullable=False),
     Column("stage", String, nullable=False),
     Column("value_cents", Integer, nullable=False),
@@ -53,17 +84,22 @@ deals = Table(
     Column("expected_close_date", Date),
     Column("actual_close_date", Date),
     Column("position", Integer, nullable=False),
-    CheckConstraint("stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')"),
+    CheckConstraint(
+        "stage IN ('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')"
+    ),
     CheckConstraint("value_cents >= 0"),
     CheckConstraint("probability_bps BETWEEN 0 AND 10000"),
     CheckConstraint("(stage IN ('Won', 'Lost')) = (actual_close_date IS NOT NULL)"),
-    CheckConstraint("(stage != 'Won' OR probability_bps = 10000) AND (stage != 'Lost' OR probability_bps = 0)"),
+    CheckConstraint(
+        "(stage != 'Won' OR probability_bps = 10000) AND (stage != 'Lost' OR probability_bps = 0)"
+    ),
     CheckConstraint("position >= 0"),
     Index("ix_deal_stage_position", "stage", "position"),
 )
 
 activities = Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), index=True),
     Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),
@@ -77,8 +113,10 @@ activities = Table(
     Column("to_stage", String),
     CheckConstraint("(contact_id IS NULL) != (deal_id IS NULL)"),
     CheckConstraint("type IN ('Note', 'Call', 'Email', 'Stage change')"),
-    CheckConstraint("type != 'Stage change' OR (deal_id IS NOT NULL AND from_stage IS NOT NULL "
-                    "AND to_stage IS NOT NULL AND follow_up_date IS NULL)"),
+    CheckConstraint(
+        "type != 'Stage change' OR (deal_id IS NOT NULL AND from_stage IS NOT NULL "
+        "AND to_stage IS NOT NULL AND follow_up_date IS NULL)"
+    ),
     CheckConstraint("follow_up_date IS NOT NULL OR completed = 0"),
 )
 
@@ -122,13 +160,17 @@ def initialize_record_ids(connection):
     for table in (organizations, contacts, deals, activities):
         if table.name not in existing:
             last_id = connection.scalar(select(func.max(table.c.id))) or 0
-            connection.execute(record_ids.insert().values(table_name=table.name, last_id=last_id))
+            connection.execute(
+                record_ids.insert().values(table_name=table.name, last_id=last_id)
+            )
 
 
 def insert_record(connection, table, values):
     record_id = connection.execute(
-        record_ids.update().where(record_ids.c.table_name == table.name)
-        .values(last_id=record_ids.c.last_id + 1).returning(record_ids.c.last_id)
+        record_ids.update()
+        .where(record_ids.c.table_name == table.name)
+        .values(last_id=record_ids.c.last_id + 1)
+        .returning(record_ids.c.last_id)
     ).scalar_one()
     connection.execute(table.insert().values({table.c.id: record_id, **values}))
     return record_id

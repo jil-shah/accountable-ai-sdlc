@@ -9,18 +9,40 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import Engine
 
 from .clock import get_clock, timestamp
-from .db import activities, contacts, deals, get_engine, insert_record, organizations, write_transaction
+from .db import (
+    activities,
+    contacts,
+    deals,
+    get_engine,
+    insert_record,
+    organizations,
+    write_transaction,
+)
 from .deal_rules import OPEN_STAGES, Stage, deal_totals, transition
-from .records import CalendarDate, Name, RecordId, check_organization, get_record, problem
+from .records import (
+    CalendarDate,
+    Name,
+    RecordId,
+    check_organization,
+    get_record,
+    problem,
+)
 
 router = APIRouter(prefix="/api/deals")
 pipeline = APIRouter(prefix="/api/pipeline")
 Database = Annotated[Engine, Depends(get_engine)]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
-query = select(
-    deals, organizations.c.name.label("organization_name"), contacts.c.name.label("main_contact_name"),
-).join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-    contacts, deals.c.main_contact_id == contacts.c.id,
+query = (
+    select(
+        deals,
+        organizations.c.name.label("organization_name"),
+        contacts.c.name.label("main_contact_name"),
+    )
+    .join(organizations, deals.c.organization_id == organizations.c.id)
+    .outerjoin(
+        contacts,
+        deals.c.main_contact_id == contacts.c.id,
+    )
 )
 
 # JSON numbers preserve individual deal values. Larger aggregate values need a
@@ -40,7 +62,9 @@ class DealInput(BaseModel):
     organization_id: RecordId
     main_contact_id: RecordId | None = None
     stage: Stage = "New"
-    value: Annotated[Decimal, Field(ge=0, le=Decimal("90071992547409.91"), decimal_places=2)]
+    value: Annotated[
+        Decimal, Field(ge=0, le=Decimal("90071992547409.91"), decimal_places=2)
+    ]
     probability: Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)] | None = None
     expected_close_date: CalendarDate | None = None
     actual_close_date: CalendarDate | None = None
@@ -99,34 +123,59 @@ def deal_rows(connection, *, organization_id=None, main_contact_id=None):
 def check_links(connection, body):
     check_organization(connection, body.organization_id, organizations)
     if body.main_contact_id is not None:
-        owner = connection.scalar(select(contacts.c.organization_id).where(contacts.c.id == body.main_contact_id))
+        owner = connection.scalar(
+            select(contacts.c.organization_id).where(
+                contacts.c.id == body.main_contact_id
+            )
+        )
         if owner != body.organization_id:
             message = "Choose a main contact from this organization or clear the main contact."
             problem(422, message, main_contact_id=message)
 
 
 def next_position(connection, stage):
-    last = connection.scalar(select(func.max(deals.c.position)).where(deals.c.stage == stage))
+    last = connection.scalar(
+        select(func.max(deals.c.position)).where(deals.c.stage == stage)
+    )
     return 0 if last is None else last + 1
 
 
 def close_position(connection, deal):
-    connection.execute(deals.update().where(
-        deals.c.stage == deal["stage"], deals.c.position > deal["position"],
-    ).values(position=deals.c.position - 1))
+    connection.execute(
+        deals.update()
+        .where(
+            deals.c.stage == deal["stage"],
+            deals.c.position > deal["position"],
+        )
+        .values(position=deals.c.position - 1)
+    )
 
 
 def stage_history(connection, deal, stage, now):
-    insert_record(connection, activities, {
-        "deal_id": deal["id"], "type": "Stage change", "description": f"Moved from {deal['stage']} to {stage}",
-        "occurred_at": timestamp(now), "from_stage": deal["stage"], "to_stage": stage,
-    })
+    insert_record(
+        connection,
+        activities,
+        {
+            "deal_id": deal["id"],
+            "type": "Stage change",
+            "description": f"Moved from {deal['stage']} to {stage}",
+            "occurred_at": timestamp(now),
+            "from_stage": deal["stage"],
+            "to_stage": stage,
+        },
+    )
 
 
 def deal_values(body, today, existing=None):
     if body.stage in OPEN_STAGES and body.actual_close_date is not None:
-        problem(422, "Actual close dates are for closed deals.", actual_close_date="Choose Won or Lost first.")
-    changes = body.model_dump(exclude_unset=True, include={"expected_close_date", "actual_close_date"})
+        problem(
+            422,
+            "Actual close dates are for closed deals.",
+            actual_close_date="Choose Won or Lost first.",
+        )
+    changes = body.model_dump(
+        exclude_unset=True, include={"expected_close_date", "actual_close_date"}
+    )
     if body.probability is not None:
         changes["probability_bps"] = int(body.probability * 100)
     return {
@@ -137,9 +186,15 @@ def deal_values(body, today, existing=None):
 
 
 @router.get("", response_model=list[Deal])
-def list_deals(engine: Database, organization_id: int | None = None, main_contact_id: int | None = None):
+def list_deals(
+    engine: Database,
+    organization_id: int | None = None,
+    main_contact_id: int | None = None,
+):
     with engine.connect() as connection:
-        return deal_rows(connection, organization_id=organization_id, main_contact_id=main_contact_id)
+        return deal_rows(
+            connection, organization_id=organization_id, main_contact_id=main_contact_id
+        )
 
 
 @router.get("/{record_id}", response_model=Deal)
@@ -153,7 +208,11 @@ def create_deal(body: DealInput, engine: Database, clock: Clock):
     with write_transaction(engine) as connection:
         check_links(connection, body)
         values = deal_values(body, clock().date())
-        record_id = insert_record(connection, deals, {**values, "position": next_position(connection, body.stage)})
+        record_id = insert_record(
+            connection,
+            deals,
+            {**values, "position": next_position(connection, body.stage)},
+        )
         return get_deal(connection, record_id)
 
 
@@ -168,7 +227,9 @@ def edit_deal(record_id: int, body: DealInput, engine: Database, clock: Clock):
             values["position"] = next_position(connection, body.stage)
             close_position(connection, existing)
             stage_history(connection, existing, body.stage, now)
-        connection.execute(deals.update().where(deals.c.id == record_id).values(**values))
+        connection.execute(
+            deals.update().where(deals.c.id == record_id).values(**values)
+        )
         return get_deal(connection, record_id)
 
 
@@ -197,14 +258,21 @@ def board(connection):
 
 
 def column_ids(connection, stage, exclude_id):
-    return connection.scalars(select(deals.c.id).where(
-        deals.c.stage == stage, deals.c.id != exclude_id,
-    ).order_by(deals.c.position, deals.c.id)).all()
+    return connection.scalars(
+        select(deals.c.id)
+        .where(
+            deals.c.stage == stage,
+            deals.c.id != exclude_id,
+        )
+        .order_by(deals.c.position, deals.c.id)
+    ).all()
 
 
 def save_positions(connection, ids):
     for position, record_id in enumerate(ids):
-        connection.execute(deals.update().where(deals.c.id == record_id).values(position=position))
+        connection.execute(
+            deals.update().where(deals.c.id == record_id).values(position=position)
+        )
 
 
 @pipeline.get("", response_model=Board)
@@ -219,14 +287,23 @@ def move_deal(record_id: int, body: Move, engine: Database, clock: Clock):
         existing = get_deal(connection, record_id)
         destination = list(column_ids(connection, body.stage, record_id))
         if body.position > len(destination):
-            problem(422, "This position is no longer available. Refresh the board and try again.")
+            problem(
+                422,
+                "This position is no longer available. Refresh the board and try again.",
+            )
         destination.insert(body.position, record_id)
         if existing["stage"] != body.stage:
             now = clock()
-            connection.execute(deals.update().where(deals.c.id == record_id).values(
-                **transition(body.stage, now.date(), existing),
-            ))
-            save_positions(connection, column_ids(connection, existing["stage"], record_id))
+            connection.execute(
+                deals.update()
+                .where(deals.c.id == record_id)
+                .values(
+                    **transition(body.stage, now.date(), existing),
+                )
+            )
+            save_positions(
+                connection, column_ids(connection, existing["stage"], record_id)
+            )
             stage_history(connection, existing, body.stage, now)
         save_positions(connection, destination)
         return board(connection)

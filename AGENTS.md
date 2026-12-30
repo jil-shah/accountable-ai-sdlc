@@ -17,4 +17,6 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Testing
 
-Run `npm test` from the repository root before handing off changes. It runs all backend tests with pytest, frontend unit tests with Vitest, and end-to-end tests with Playwright in desktop Google Chrome. It runs all three suites even when one fails and exits with a nonzero status if any suite fails.
+Run `npm run check` from the repository root before handing off changes. It checks formatting, lint rules, complexity, types and secrets, then runs `npm test` with pytest, Vitest and Playwright in desktop Google Chrome. Both unit test suites must reach 80% coverage. Any failing check fails the command.
+
+Use `npm run check:quick` during development to skip only Playwright. Use `npm run format` to apply Prettier and Ruff formatting.

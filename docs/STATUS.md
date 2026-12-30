@@ -20,6 +20,8 @@ npm ci
 
 In Windows PowerShell, use `npm.cmd` in place of `npm` if PowerShell blocks the npm script.
 
+For the checks, install [Gitleaks](https://github.com/gitleaks/gitleaks/releases) 8.30.1 on your PATH or unpack the binary into `.cache/gitleaks/` at the repository root.
+
 ## Start Accountable
 
 ```sh
@@ -29,6 +31,16 @@ npm run dev
 Open [Accountable](http://127.0.0.1:5173) in Chrome. The API listens on port 8000. Both services use the installed dependencies, bundled fonts, and loopback connections, so you can start and use the app offline after setup. Press Ctrl+C to stop both services.
 
 The first launch creates `accountable.db` at the repository root and adds sample records. Later launches preserve the current records, including an empty database. Set `ACCOUNTABLE_DB_PATH` before starting the app to use a different SQLite file.
+
+## Check changes
+
+Run `npm run check` before handing off changes. It runs every check and exits with a nonzero status if any fail. Use `npm run check:quick` to skip only the Chrome tests.
+
+- Prettier and Ruff check formatting. Run `npm run format` to apply their fixes.
+- ESLint applies the recommended JavaScript, TypeScript, React Hooks and accessibility rules. ESLint and Ruff limit each function to a cyclomatic complexity of 15.
+- TypeScript and ty check the frontend and backend types.
+- Gitleaks scans Git history, staged changes and the working tree, including untracked source files. The working tree scan allows the local, Git-ignored `.env` and skips generated dependencies, caches and build output.
+- pytest measures backend coverage including branches. Vitest checks frontend statements, branches, functions and lines. Each threshold is 80%. Browser tests do not contribute to coverage.
 
 ## Run the tests
 

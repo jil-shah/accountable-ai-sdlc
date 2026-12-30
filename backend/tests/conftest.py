@@ -15,8 +15,9 @@ def clock():
 
 @pytest.fixture
 def client(tmp_path, clock):
-    with TestClient(create_app(tmp_path / "test.db", clock=lambda: clock[0])) as test_client:
-        with write_transaction(test_client.app.state.engine) as connection:
+    app = create_app(tmp_path / "test.db", clock=lambda: clock[0])
+    with TestClient(app) as test_client:
+        with write_transaction(app.state.engine) as connection:
             for table in (activities, deals, contacts, organizations):
                 connection.execute(table.delete())
         yield test_client
@@ -35,4 +36,8 @@ def company(client):
 
 @pytest.fixture
 def deal_payload(company):
-    return {"name": "Example deal", "organization_id": company["id"], "value": "10000.00"}
+    return {
+        "name": "Example deal",
+        "organization_id": company["id"],
+        "value": "10000.00",
+    }

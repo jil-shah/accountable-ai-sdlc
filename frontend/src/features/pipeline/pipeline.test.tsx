@@ -10,9 +10,18 @@ import { proposedBoard, totalDeals, type Board } from './api'
 import { Pipeline } from './Pipeline'
 
 const proposal: Deal = {
-  id: 1, name: 'Inventory rollout', organization_id: 1, organization_name: 'Northstar Supply',
-  main_contact_id: null, main_contact_name: null, stage: 'Proposal', value_cents: 10_000_00,
-  probability_bps: 5000, expected_close_date: '2025-02-28', actual_close_date: null, position: 0,
+  id: 1,
+  name: 'Inventory rollout',
+  organization_id: 1,
+  organization_name: 'Northstar Supply',
+  main_contact_id: null,
+  main_contact_name: null,
+  stage: 'Proposal',
+  value_cents: 10_000_00,
+  probability_bps: 5000,
+  expected_close_date: '2025-02-28',
+  actual_close_date: null,
+  position: 0,
 }
 const original: Board = { deals: [proposal], totals: totalDeals([proposal]) }
 
@@ -53,24 +62,41 @@ it('updates overdue labels at local midnight and on return to the app', () => {
 
 it('shows pending totals, restores a failed move, retries, and reconciles the saved board', async () => {
   let respond: (response: Response) => void = () => {}
-  const send = vi.fn(() => new Promise<Response>((resolve) => { respond = resolve }))
-  vi.stubGlobal('fetch', vi.fn((_path: string, init: RequestInit) =>
-    init.method === 'PUT' ? send() : Promise.resolve(Response.json(original)),
-  ))
-  render(<MemoryRouter><Pipeline /></MemoryRouter>)
+  const send = vi.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        respond = resolve
+      }),
+  )
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((_path: string, init: RequestInit) =>
+      init.method === 'PUT' ? send() : Promise.resolve(Response.json(original)),
+    ),
+  )
+  render(
+    <MemoryRouter>
+      <Pipeline />
+    </MemoryRouter>,
+  )
   const user = userEvent.setup()
   const handle = await screen.findByRole('button', { name: 'Move Inventory rollout' })
   const column = (name: string) => screen.getByRole('region', { name })
-  const hasCard = (name: string) => within(column(name)).queryByRole('link', { name: 'Inventory rollout' })
+  const hasCard = (name: string) =>
+    within(column(name)).queryByRole('link', { name: 'Inventory rollout' })
   expect(hasCard('Proposal')).toBeTruthy()
 
   handle.focus()
   await user.keyboard('[Space][ArrowRight][ArrowRight][Space]')
   expect(hasCard('Won')).toBeTruthy()
-  expect(within(screen.getByRole('list', { name: 'Proposal deals' })).queryByRole('link')).toBeNull()
+  expect(
+    within(screen.getByRole('list', { name: 'Proposal deals' })).queryByRole('link'),
+  ).toBeNull()
   expect(screen.getByText('Saving move…')).toBeTruthy()
   expect(screen.getAllByText('$0.00 USD').length).toBeGreaterThan(1)
-  expect(screen.getByRole('button', { name: 'Move Inventory rollout' }).getAttribute('aria-disabled')).toBe('true')
+  expect(
+    screen.getByRole('button', { name: 'Move Inventory rollout' }).getAttribute('aria-disabled'),
+  ).toBe('true')
   await user.keyboard('[Space][ArrowLeft][Space]')
   expect(send).toHaveBeenCalledTimes(1)
 
@@ -88,4 +114,38 @@ it('shows pending totals, restores a failed move, retries, and reconciles the sa
   expect(within(column('Won')).getByText('Mar 1, 2025')).toBeTruthy()
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.queryByText('Saving move…')).toBeNull()
+})
+
+it('announces bounded keyboard positions and cancels a move without writing', async () => {
+  const second = { ...proposal, id: 2, name: 'Renewal', position: 1 }
+  const deals = [proposal, second]
+  const fetch = vi.fn(async () => Response.json({ deals, totals: totalDeals(deals) }))
+  vi.stubGlobal('fetch', fetch)
+  render(
+    <MemoryRouter>
+      <Pipeline />
+    </MemoryRouter>,
+  )
+  const user = userEvent.setup()
+  const handle = await screen.findByRole('button', { name: 'Move Inventory rollout' })
+  handle.focus()
+  await user.keyboard('[Enter][ArrowDown][ArrowDown]')
+  expect(screen.getByText('Proposal, position 2')).toBeTruthy()
+  await user.keyboard('[ArrowUp][End][Home]')
+  expect(screen.getByText('Proposal, position 1')).toBeTruthy()
+  await user.keyboard('[ArrowLeft][ArrowLeft][ArrowLeft]')
+  expect(screen.getByText('New, position 1')).toBeTruthy()
+  await user.keyboard('[Escape]')
+  expect(handle.getAttribute('aria-pressed')).toBe('false')
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('keeps the close date between closed stages and clears it on reopening', () => {
+  const move = { id: 1, position: 0 }
+  const won = proposedBoard(original, { ...move, stage: 'Won' }, '2025-03-01')
+  const lost = proposedBoard(won, { ...move, stage: 'Lost' }, '2025-03-02')
+  expect(lost.deals[0]).toMatchObject({ actual_close_date: '2025-03-01', probability_bps: 0 })
+  const reopened = proposedBoard(lost, { ...move, stage: 'Proposal' }, '2025-03-03')
+  expect(reopened.deals).toEqual(original.deals)
+  expect(reopened.totals).toEqual(original.totals)
 })

@@ -59,7 +59,9 @@ def dashboard(engine: Database, clock: Clock):
         records = connection.execute(select(deals)).mappings().all()
         overdue, upcoming = [], []
         for activity in connection.execute(follow_up_query()).mappings():
-            group = overdue if is_overdue(activity["follow_up_date"], today) else upcoming
+            group = (
+                overdue if is_overdue(activity["follow_up_date"], today) else upcoming
+            )
             group.append(activity)
         return {
             "today": today,

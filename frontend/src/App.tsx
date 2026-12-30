@@ -18,30 +18,57 @@ const sections = [
 ]
 
 export function App() {
-  return <div className="shell">
-    <a className="skip-link" href="#main">Skip to content</a>
-    <aside className="sidebar">
-      <Link className="brand" to="/" aria-label="Accountable dashboard">
-        <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Accountable
-      </Link>
-      <nav aria-label="Main">
-        {sections.map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end={path === '/'}>
-          <Icon size={17} strokeWidth={1.75} aria-hidden="true" />{title}
-        </NavLink>)}
-      </nav>
-    </aside>
-    <main id="main" tabIndex={-1}>
-      <Routes>
-        <Route path="/" element={<Suspense fallback={<p role="status">Loading…</p>}><Dashboard /></Suspense>} />
-        <Route path="/organizations" element={<Organizations />} />
-        <Route path="/organizations/:id" element={<OrganizationDetail />} />
-        <Route path="/contacts" element={<Contacts />} />
-        <Route path="/contacts/:id" element={<ContactDetail />} />
-        <Route path="/deals" element={<Deals />} />
-        <Route path="/deals/:id" element={<DealDetail />} />
-        <Route path="/pipeline" element={<Pipeline />} />
-        <Route path="*" element={<><PageHeader title="Page not found" /><Link to="/">Return to dashboard</Link></>} />
-      </Routes>
-    </main>
-  </div>
+  return (
+    <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <Link className="brand" to="/" aria-label="Accountable dashboard">
+          <span className="brand-mark" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          Accountable
+        </Link>
+        <nav aria-label="Main">
+          {sections.map(({ path, title, icon: Icon }) => (
+            <NavLink key={path} to={path} end={path === '/'}>
+              <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+              {title}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<p role="status">Loading…</p>}>
+                <Dashboard />
+              </Suspense>
+            }
+          />
+          <Route path="/organizations" element={<Organizations />} />
+          <Route path="/organizations/:id" element={<OrganizationDetail />} />
+          <Route path="/contacts" element={<Contacts />} />
+          <Route path="/contacts/:id" element={<ContactDetail />} />
+          <Route path="/deals" element={<Deals />} />
+          <Route path="/deals/:id" element={<DealDetail />} />
+          <Route path="/pipeline" element={<Pipeline />} />
+          <Route
+            path="*"
+            element={
+              <>
+                <PageHeader title="Page not found" />
+                <Link to="/">Return to dashboard</Link>
+              </>
+            }
+          />
+        </Routes>
+      </main>
+    </div>
+  )
 }

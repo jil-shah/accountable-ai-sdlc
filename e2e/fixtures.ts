@@ -53,7 +53,9 @@ export const test = base.extend<{ services: Services }>({
         throw new Error(`A local service exited with status ${status}\n${output}`)
       })
       async function waitForHealth() {
-        for (let attempts = 0; attempts < 80; attempts++) {
+        // A fast proxy refusal says nothing about how far the API has got through startup.
+        const deadline = Date.now() + 30_000
+        while (Date.now() < deadline) {
           const response = await fetch(url + '/api/health', { signal: AbortSignal.timeout(650) }).catch(() => undefined)
           if (response?.ok && (await response.json()).status === 'ok') return
           await delay(125)
