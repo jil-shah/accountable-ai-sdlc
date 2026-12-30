@@ -8,7 +8,7 @@ The local CRM has five sections. Organizations, contacts, deals, activities, fol
 
 Record IDs now stay retired after deletion or a sample reset. Existing records keep their IDs when the app upgrades the database. Pipeline columns accept drops across their full width and at the footer. Activity forms reject nonexistent local times during daylight-saving changes and preserve the recorded occurrence of a repeated hour when editing other fields.
 
-The [dark mode intent](changes/dark-mode/intent.md) defines toggle placement, preference persistence and text contrast for the proposed change.
+The [dark mode intent](changes/dark-mode/intent.md) defines toggle placement, preference persistence and text contrast. On the `dark-mode` branch, the [product specification](spec.md#appearance-and-accessibility) describes how the feature will work once merged.
 
 ## First-time setup
 

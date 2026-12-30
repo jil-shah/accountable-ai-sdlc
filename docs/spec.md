@@ -8,7 +8,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 Accountable is a sales CRM for salespeople and managers in small businesses. A salesperson can start at an organization, find the people and deals associated with it, review the latest interactions and see the next follow-up. The dashboard and pipeline show how those deals contribute to sales and expected revenue.
 
-One person uses Accountable on their own laptop or desktop in light mode. The app runs locally and works offline after setup. It has no sign-in, shared access, user attribution, hosted service or phone layout.
+One person uses Accountable on their own laptop or desktop. The app runs locally and works offline after setup. It has no sign-in, shared access, user attribution, hosted service or phone layout.
 
 Sales use USD and six fixed stages. Reporting is limited to the dashboard. The app has no tags, custom fields, data import or export, AI features, or email, calendar or phone integrations. Users can log calls and emails manually.
 
@@ -76,7 +76,7 @@ Deal values range from $0.00 to $90,071,992,547,409.91 USD and are stored as int
 
 ### Board and moves
 
-The header shows open and total deal counts. A pale Cerulean strip shows open pipeline value and expected revenue. Each tinted stage header shows the deal count and total value. Open stages also show expected revenue. White cards show the deal name, organization, value, applicable close date and any overdue label. The board scrolls horizontally on smaller laptop screens.
+The header shows open and total deal counts. A Cerulean-tinted strip shows open pipeline value and expected revenue. Each tinted stage header shows the deal count and total value. Open stages also show expected revenue. Deal cards show the deal name, organization, value, applicable close date and any overdue label. The board scrolls horizontally on smaller laptop screens.
 
 **Add deal** is available in the page header and at the foot of each column. The column action preselects its stage. New deals and deals that change stage through the edit form go to the end of their destination column.
 
@@ -107,17 +107,20 @@ The two summary cards use the same figures as the Pipeline. The wider left colum
 | Monthly Won sales | Group current Won deals by the calendar month of their actual close date. The line chart plots total value for the current month and previous five, extending to every recorded Won month. Months without wins show zero. Click a point or use the month selector to see the count and value. The latest displayed month is selected initially. |
 | Sales funnel | Horizontal bars show the full deal value in each open stage, in pipeline order, including empty stages at zero. |
 | Pipeline overview | Four adjacent segments show the open stages and deal counts. A link opens the board. |
-| Follow-ups | All incomplete dated follow-ups appear in Overdue and Upcoming groups, earliest due first. The overdue group has a pale Raspberry background. Each item has a source link, description, due date and **Done** action. |
+| Follow-ups | All incomplete dated follow-ups appear in Overdue and Upcoming groups, earliest due first. The overdue group has a Raspberry-tinted background. Each item has a source link, description, due date and **Done** action. |
 | Recent activity | The ten latest contact and deal activities, including stage changes, appear newest first with links to their source records. |
 
 A $10,000 USD deal in Proposal adds $10,000 to open pipeline value and the Proposal bar. At 50% it adds $5,000 to expected revenue. Moving it to Won removes both open contributions and adds one win worth $10,000 to the actual close month. Correcting the value or date updates the affected months. Lost deals contribute only to their own column's count and value.
 
 ## Appearance and accessibility
 
-The Dashboard and Pipeline follow the [Follow-up Desk layout](mockups/follow-up-desk.html) and its [desktop reference](mockups/follow-up-desk.png). The [brand guidelines](../.claude/skills/brand/SKILL.md) cover typography and color.
+The Dashboard and Pipeline follow the [Follow-up Desk layout](mockups/follow-up-desk.html) in both modes. Its [desktop reference](mockups/follow-up-desk.png) shows the light appearance. The [brand guidelines](../.claude/skills/brand/SKILL.md) cover typography and color.
+
+Light mode is the default regardless of the device's appearance setting. A keyboard-accessible toggle in the shared left navigation switches between light and dark mode on every page, including record details and the unknown-route page. The app remembers the choice in the same browser profile across reloads, tab closures and browser restarts. The selected mode applies to the entire interface, including charts, dialogs and messages.
 
 - Instrument Sans is the main typeface. JetBrains Mono sets figures and dates. The frontend bundles both fonts and their licenses.
-- Midnight (`#073B4C`) text sits on white rounded panels against a light background (`#F0F4F5`). Primary actions use Sea Green (`#06D6A0`). Open stages use Sea Green, Marigold (`#FFC145`), Coral (`#F78C6B`) and Cerulean (`#118AB2`) in order. Won uses a neutral tint. Raspberry (`#EF476F`) marks Lost and alerts.
+- Light mode retains the original appearance with the toggle added. It uses Midnight (`#073B4C`) text, white rounded panels and cards, and a light page background (`#F0F4F5`). Dark mode uses Sea Mist (`#CDD8DB`) text, black rounded panels and cards, and a dark page background (`#04232E`).
+- Both modes draw their colors from one shared set of color tokens. Sea Green (`#06D6A0`) identifies primary actions. Open stages use Sea Green, Marigold (`#FFC145`), Coral (`#F78C6B`) and Cerulean (`#118AB2`) in order. Won uses a neutral tint. Raspberry (`#EF476F`) marks Lost and alerts. Dark-mode colors preserve these meanings and use text and background pairs that meet [WCAG 2.2 AA text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), including chart labels, dialog text and messages.
 - Labels, symbols and text accompany state colors. Money uses dollar amounts and USD. Chart values are available through labeled text or a keyboard-accessible month selector. The interface includes a skip link, visible keyboard focus, labeled fields and status messages.
 
 ## Local operation and storage
@@ -135,8 +138,11 @@ The JSON API supports listing, creating, reading, editing and deleting records a
 
 Run `npm test` from the repository root for pytest, Vitest and Playwright in desktop Google Chrome. Tests use separate databases. A desktop walkthrough checks the following workflows.
 
-1. Start offline after setup and inspect all five sections, local fonts and sample records. Compare the Dashboard and Pipeline at desktop and laptop widths with Follow-up Desk.
+1. Start offline after setup and inspect all five sections, local fonts and sample records. Compare the light-mode Dashboard and Pipeline at desktop and laptop widths with Follow-up Desk.
 2. Create, search, sort, filter, edit and delete records. Check relationship constraints, confirmation messages and persistence across a refresh and restart.
 3. Find an organization, its contacts, open deals and next follow-up. Add a deal to a column, reorder it and move it to Won. Check dates, probability, history, saved order and sales figures. Reopen it and verify the restored expected date.
 4. Log, edit and delete activities. Mark a follow-up done and check its timeline and dashboard state. Check overdue labels and sales totals across day and month boundaries.
 5. Check the browser console for errors. Verify the sample reset against a disposable database.
+6. Open the app in a fresh browser profile with the device set to dark and verify that the app starts in light mode. Switch modes from the left navigation and check the result across sections, record details and an unknown route. Check dark-mode text contrast in charts, dialogs and messages. Check that the choice survives a reload and a browser restart in the same profile.
+
+The browser suite verifies that the appearance toggle changes the mode and remembers the selection after a reload. The Dashboard and Pipeline screenshots for both modes are kept in `docs/changes/dark-mode/`.
