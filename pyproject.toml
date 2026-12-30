@@ -21,6 +21,9 @@ dev = [
 testpaths = ["backend/tests"]
 addopts = "-q"
 
+[tool.ruff.format]
+line-ending = "lf"
+
 [tool.ruff.lint]
 extend-select = ["C901"]
 

@@ -36,7 +36,7 @@ The first launch creates `accountable.db` at the repository root and adds sample
 
 Run `npm run check` before handing off changes. It runs every check and exits with a nonzero status if any fail. Use `npm run check:quick` to skip only the Chrome tests.
 
-- Prettier and Ruff check formatting. Run `npm run format` to apply their fixes.
+- Git, EditorConfig, Prettier and Ruff use LF line endings on every platform. Both checks flag CRLF and mixed endings in tracked and non-ignored untracked text files. Run `npm run format` to normalize line endings and apply Prettier and Ruff formatting.
 - ESLint applies the recommended JavaScript, TypeScript, React Hooks and accessibility rules. ESLint and Ruff limit each function to a cyclomatic complexity of 15.
 - TypeScript and ty check the frontend and backend types.
 - Gitleaks scans Git history, staged changes and the working tree, including untracked source files. The working tree scan allows the local, Git-ignored `.env` and skips generated dependencies, caches and build output.

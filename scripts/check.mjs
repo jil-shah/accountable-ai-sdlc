@@ -15,6 +15,10 @@ const scan = (...args) => start(gitleaks, [...args, '--redact', '--no-banner', '
 
 const steps = [
   [
+    'LF line endings',
+    () => start(process.execPath, ['scripts/line-endings.mjs', ...(format ? ['--write'] : [])]),
+  ],
+  [
     'Prettier',
     () =>
       startJs(
