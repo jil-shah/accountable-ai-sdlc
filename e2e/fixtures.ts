@@ -21,7 +21,8 @@ interface Services {
 }
 
 export const test = base.extend<{ services: Services }>({
-  services: async ({}, use, testInfo) => {
+  // Service startup has its own time budget so cold starts leave time for browser actions.
+  services: [async ({}, use, testInfo) => {
     const ports = [await reservePort(), await reservePort()]
     const [api, web] = ports
     const url = `http://127.0.0.1:${web.port}`
@@ -76,7 +77,7 @@ export const test = base.extend<{ services: Services }>({
     } finally {
       await stop()
     }
-  },
+  }, { timeout: 60_000 }],
   baseURL: async ({ services }, use) => { await use(services.url) },
 })
 

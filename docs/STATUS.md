@@ -77,7 +77,7 @@ The dark mode walkthrough in desktop Chrome checked all five sections, organizat
 
 Chrome checks measured text contrast for chart axes and tooltips, stage headers, a lifted pipeline card, dialogs, form placeholders, and loading, error and validation messages. The chart axis labels measured 10.66:1 and the tooltip text measured 8.93:1. The other sampled text pairs reached at least 6.40:1. At 1090 × 850, the dark Pipeline scrolled to Lost without horizontal page overflow.
 
-For dark mode, `npm run check` passed formatting, lint, type and secret checks, 46 pytest tests, all 30 Vitest tests and eight of nine Chrome tests. Backend coverage was 94.41%. Frontend coverage was at least 84.97% on all four measures. The existing startup and reset test exceeded its 60-second limit on this Windows machine on both the original commit and the dark-mode changes. It passed on the dark-mode changes with the Playwright command-line option `--timeout=120000`.
+For dark mode, `npm run check` passed formatting, lint, type and secret checks, all 46 pytest tests, all 30 Vitest tests and all nine Chrome tests. Backend coverage was 94.41%. Frontend coverage was at least 84.97% on all four measures. The shared Playwright fixture has a separate timeout for service setup. The startup and reset test uses Playwright's longer timeout because it starts both services twice and runs the sample reset.
 
 On Windows, the frontend build and all 54 automated tests passed. The headed Chrome walkthrough used a loopback-only connection and a separate database. It covered all five sections, a keyboard move to Won, logging an activity, and completing its follow-up. The browser console showed no errors. The reset command restored the sample records in the walkthrough database.
 

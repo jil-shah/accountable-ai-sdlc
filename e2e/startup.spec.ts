@@ -2,6 +2,8 @@ import { test, expect } from './fixtures'
 import { navigate, openForm, openRecord, save } from './helpers'
 
 test('sample data, local fonts, persistence across restart, and explicit reset', async ({ page, services }) => {
+  // This scenario starts both services twice and runs a separate seed process.
+  test.slow()
   const errors: string[] = []
   const remote: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
