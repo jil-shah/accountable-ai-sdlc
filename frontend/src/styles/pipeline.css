@@ -9,7 +9,7 @@
   margin-bottom: 15px;
   padding: 11px 17px;
   border-radius: 12px;
-  background: #e1f2f8;
+  background: var(--blue-tint);
 }
 .board-summary > div {
   display: flex;
@@ -37,13 +37,13 @@
 .move-error {
   padding: 8px 13px;
   margin-bottom: 12px;
-  background: #fff3f6;
+  background: var(--alert-surface);
   border-radius: 8px;
 }
 .board-scroll {
   overflow-x: auto;
   padding: 2px 1px 6px;
-  scrollbar-color: #a7c3ca transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 .board {
   display: grid;
@@ -56,7 +56,7 @@
   min-width: 0;
   padding: 7px;
   border-radius: 13px;
-  background: #e8eef0;
+  background: var(--column);
 }
 .stage-header {
   position: relative;
@@ -92,7 +92,7 @@
   min-width: 19px;
   padding: 2px 4px;
   border-radius: 6px;
-  background: white;
+  background: var(--surface);
   text-align: center;
   font-size: 10px;
 }
@@ -126,7 +126,7 @@
   min-height: 94px;
   padding: 9px;
   border-radius: 9px;
-  background: white;
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
 .deal-name {
@@ -185,11 +185,11 @@
   cursor: default;
 }
 .picked .deal-card {
-  opacity: 0.48;
+  opacity: var(--picked-opacity);
 }
 .overlay-card {
   width: 155px;
-  box-shadow: 0 8px 20px #073b4c24;
+  box-shadow: var(--overlay-shadow);
   transform: rotate(2deg);
   pointer-events: none;
 }
@@ -204,7 +204,7 @@
   margin-right: 2px;
 }
 .column-add:hover:enabled {
-  background: white;
+  background: var(--surface);
 }
 .stack-end {
   position: relative;
@@ -234,7 +234,7 @@
   inset-inline: 0;
   top: 0;
   height: 3px;
-  background: #007a60;
+  background: var(--insertion);
   border-radius: 3px;
   pointer-events: none;
 }

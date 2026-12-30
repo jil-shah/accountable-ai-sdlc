@@ -1,16 +1,23 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ChartProps } from 'react-chartjs-2'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { calendarDate } from '../../dates'
+import { applyTheme } from '../../theme'
 import type { Activity } from '../activities/api'
 import { totalDeals } from '../pipeline/api'
 import type { DashboardData } from './api'
 import Dashboard from './Dashboard'
 
 // Canvas drawing is exercised by Playwright in Chrome.
-vi.mock('react-chartjs-2', () => ({ Line: () => null }))
+const { line } = vi.hoisted(() => ({
+  line: vi.fn(({ role, 'aria-label': label }: ChartProps<'line'>) => (
+    <canvas role={role} aria-label={label} />
+  )),
+}))
+vi.mock('react-chartjs-2', () => ({ Line: line }))
 
 const today = calendarDate()
 const call: Activity = {
@@ -49,13 +56,15 @@ const data: DashboardData = {
 
 afterEach(() => {
   cleanup()
+  delete document.documentElement.dataset.theme
+  line.mockClear()
   vi.unstubAllGlobals()
 })
 
 function openDashboard() {
   render(
     <MemoryRouter>
-      <Dashboard />
+      <Dashboard theme="light" />
     </MemoryRouter>,
   )
   return userEvent.setup()
@@ -75,6 +84,55 @@ it('shows the latest won month, lets users select an earlier one and links to fo
   expect(overdue.getByRole('link').getAttribute('href')).toBe('/deals/3')
   expect(upcoming.getByText('Today')).toBeTruthy()
   expect(upcoming.getByRole('link').getAttribute('href')).toBe('/contacts/1')
+})
+
+it('updates the chart palette in place and keeps the selected month total', async () => {
+  vi.stubGlobal('fetch', async () => Response.json(data))
+  const style = document.createElement('style')
+  style.textContent = `
+    :root { --muted: #46636d; --blue-tint: #e1f2f8; --chart-tooltip-ink: #fff; }
+    :root[data-theme='dark'] {
+      --muted: #a9bcc2; --blue-tint: #0a2631; --chart-tooltip-ink: #cdd8db;
+    }
+  `
+  document.head.append(style)
+  try {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <MemoryRouter>
+        <Dashboard theme="light" />
+      </MemoryRouter>,
+    )
+    const month = (await screen.findByLabelText('Won sales month')) as HTMLSelectElement
+    await user.selectOptions(month, '2024-12')
+    const canvas = screen.getByRole('img', { name: 'Won deal value by actual close month in USD' })
+    const detail = screen.getByRole('status', { name: 'Selected month' })
+    expect(line.mock.lastCall?.[0]).toMatchObject({
+      options: { scales: { x: { ticks: { color: '#46636d' } } } },
+    })
+
+    applyTheme('dark')
+    rerender(
+      <MemoryRouter>
+        <Dashboard theme="dark" />
+      </MemoryRouter>,
+    )
+
+    expect(line.mock.lastCall?.[0]).toMatchObject({
+      options: {
+        scales: { x: { ticks: { color: '#a9bcc2' } }, y: { ticks: { color: '#a9bcc2' } } },
+        plugins: { tooltip: { bodyColor: '#cdd8db' } },
+      },
+      data: { datasets: [{ backgroundColor: '#0a2631' }] },
+    })
+    expect(screen.getByRole('img', { name: 'Won deal value by actual close month in USD' })).toBe(
+      canvas,
+    )
+    expect(month.value).toBe('2024-12')
+    expect(detail.textContent).toContain('$120.00 USD')
+  } finally {
+    style.remove()
+  }
 })
 
 it('allows retrying a failed completion and refreshes the dashboard after success', async () => {

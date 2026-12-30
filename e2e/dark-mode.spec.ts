@@ -1,0 +1,43 @@
+import { test, expect } from './fixtures'
+import { navigate, openRecord } from './helpers'
+
+test.use({ colorScheme: 'dark' })
+
+test('starts light, switches with the keyboard and remembers either mode across reloads', async ({ page }) => {
+  const toggle = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Dark mode' })
+  const chart = page.getByRole('region', { name: 'Monthly Won sales' })
+  const browserColor = page.locator('meta[name="theme-color"]')
+  await page.goto('/')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(chart).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Pipeline' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(toggle).toBeFocused()
+  await expect(toggle).toHaveCSS('outline-style', 'solid')
+  await page.keyboard.press('Space')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(chart).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await expect(browserColor).toHaveAttribute('content', '#04232e')
+
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(chart).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  await navigate(page, 'Pipeline')
+  await expect(page.locator('.deal-card').first()).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await openRecord(page, 'Organizations', 'Northstar Supply')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/unknown')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await toggle.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(browserColor).toHaveAttribute('content', '#f0f4f5')
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await navigate(page, 'Dashboard')
+  await expect(chart).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+})

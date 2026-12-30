@@ -50,7 +50,7 @@
   overflow-wrap: anywhere;
 }
 .expected-metric {
-  background: #e1f2f8;
+  background: var(--blue-tint);
 }
 .chart-picker select {
   font-size: 12px;
@@ -150,7 +150,7 @@
 .follow-up-group.overdue {
   margin-bottom: 8px;
   padding-block: 6px 5px;
-  background: #fff3f6;
+  background: var(--alert-surface);
   border-radius: 8px;
 }
 .follow-up-group h3 {
@@ -227,7 +227,7 @@
   max-height: 264px;
   overflow-y: auto;
   padding: 2px 4px;
-  scrollbar-color: #a7c3ca transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 .recent-list li {
   grid-template-columns: 27px minmax(0, 1fr) auto;

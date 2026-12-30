@@ -1,11 +1,19 @@
-import { Building2, ChartColumnIncreasing, Columns3, ContactRound, Handshake } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import {
+  Building2,
+  ChartColumnIncreasing,
+  Columns3,
+  ContactRound,
+  Handshake,
+  Moon,
+} from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { PageHeader } from './components/layout'
 import { Contacts, ContactDetail } from './features/contacts/screens'
 import { Deals, DealDetail } from './features/deals/screens'
 import { Organizations, OrganizationDetail } from './features/organizations/screens'
 import { Pipeline } from './features/pipeline/Pipeline'
+import { applyTheme, saveTheme, type Theme } from './theme'
 
 const Dashboard = lazy(() => import('./features/dashboard/Dashboard'))
 
@@ -17,7 +25,16 @@ const sections = [
   { path: '/pipeline', title: 'Pipeline', icon: Columns3 },
 ]
 
-export function App() {
+export function App({ initialTheme = 'light' }: { initialTheme?: Theme }) {
+  const [theme, setTheme] = useState(initialTheme)
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    saveTheme(next)
+    setTheme(next)
+  }
+
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
@@ -39,6 +56,15 @@ export function App() {
               {title}
             </NavLink>
           ))}
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-pressed={theme === 'dark'}
+            onClick={toggleTheme}
+          >
+            <Moon size={17} strokeWidth={1.75} aria-hidden="true" />
+            Dark mode
+          </button>
         </nav>
       </aside>
       <main id="main" tabIndex={-1}>
@@ -47,7 +73,7 @@ export function App() {
             path="/"
             element={
               <Suspense fallback={<p role="status">Loading…</p>}>
-                <Dashboard />
+                <Dashboard theme={theme} />
               </Suspense>
             }
           />

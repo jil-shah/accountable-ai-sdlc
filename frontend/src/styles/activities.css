@@ -52,19 +52,19 @@
   width: 27px;
   height: 27px;
   border-radius: 7px;
-  background: #e7eff1;
+  background: var(--activity-tint);
 }
 .icon-stage {
-  background: #def7ef;
+  background: var(--green-tint);
 }
 .icon-call {
-  background: #fff1d4;
+  background: var(--gold-tint);
 }
 .icon-email {
-  background: #e1f2f8;
+  background: var(--blue-tint);
 }
 .overdue-tag {
-  --tint: #fce9ee;
+  --tint: var(--alert-tint);
 }
 .overdue-tag::before {
   content: '';

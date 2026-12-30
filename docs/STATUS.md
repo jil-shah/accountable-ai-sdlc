@@ -8,7 +8,7 @@ The local CRM has five sections. Organizations, contacts, deals, activities, fol
 
 Record IDs now stay retired after deletion or a sample reset. Existing records keep their IDs when the app upgrades the database. Pipeline columns accept drops across their full width and at the footer. Activity forms reject nonexistent local times during daylight-saving changes and preserve the recorded occurrence of a repeated hour when editing other fields.
 
-The [dark mode intent](changes/dark-mode/intent.md) defines toggle placement, preference persistence and text contrast. On the `dark-mode` branch, the [product specification](spec.md#appearance-and-accessibility) describes how the feature will work once merged.
+The shared sidebar has a keyboard-accessible **Dark mode** toggle. Accountable starts in light mode and remembers the browser profile's choice. The selected mode also applies to the sales chart, dialogs and native controls. See the [dark mode intent](changes/dark-mode/intent.md) and [implementation plan](changes/dark-mode/plan.md).
 
 ## First-time setup
 
@@ -72,6 +72,12 @@ npm run seed
 This replaces all organizations, contacts, deals, histories, activities, and follow-ups in the selected database with fresh sample records. Use this command only when you want to discard your current records.
 
 ## Verification
+
+The dark mode walkthrough in desktop Chrome checked all five sections, organization, contact and deal details, and an unknown route in both modes. The saved mode survived reloading, closing and reopening a tab, and starting Chrome again with the same profile. The [Dashboard light](changes/dark-mode/dashboard-light.png), [Dashboard dark](changes/dark-mode/dashboard-dark.png), [Pipeline light](changes/dark-mode/pipeline-light.png), and [Pipeline dark](changes/dark-mode/pipeline-dark.png) screenshots use the same seeded data and 1440 × 900 viewport. The light baseline comparison found differences only in the added toggle and the recent-activity timestamps generated during seeding.
+
+Chrome checks measured text contrast for chart axes and tooltips, stage headers, a lifted pipeline card, dialogs, form placeholders, and loading, error and validation messages. The chart axis labels measured 10.66:1 and the tooltip text measured 8.93:1. The other sampled text pairs reached at least 6.40:1. At 1090 × 850, the dark Pipeline scrolled to Lost without horizontal page overflow.
+
+For dark mode, `npm run check` passed formatting, lint, type and secret checks, 46 pytest tests, all 30 Vitest tests and eight of nine Chrome tests. Backend coverage was 94.41%. Frontend coverage was at least 84.97% on all four measures. The existing startup and reset test exceeded its 60-second limit on this Windows machine on both the original commit and the dark-mode changes. It passed on the dark-mode changes with the Playwright command-line option `--timeout=120000`.
 
 On Windows, the frontend build and all 54 automated tests passed. The headed Chrome walkthrough used a loopback-only connection and a separate database. It covered all five sections, a keyboard move to Won, logging an activity, and completing its follow-up. The browser console showed no errors. The reset command restored the sample records in the walkthrough database.
 

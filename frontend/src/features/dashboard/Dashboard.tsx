@@ -9,7 +9,7 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import { Check } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { Line } from 'react-chartjs-2'
 import { Link } from 'react-router-dom'
 import { useResource } from '../../api'
@@ -24,6 +24,7 @@ import {
   formatTime,
   useToday,
 } from '../../dates'
+import type { Theme } from '../../theme'
 import { ActivityIcon } from '../activities/Timeline'
 import { completeFollowUp, ownerPath, type Activity } from '../activities/api'
 import { money, openStages } from '../deals/api'
@@ -47,9 +48,17 @@ const axisDollars = new Intl.NumberFormat('en-US', {
 const monthLabel = (month: string) => monthFormat.format(new Date(month + '-01T00:00:00'))
 const shortMonthLabel = (month: string) => shortMonthFormat.format(new Date(month + '-01T00:00:00'))
 
-function WonSales({ months }: { months: WonMonth[] }) {
+// A theme change refreshes the canvas colors even when the sales data stays the same.
+const WonSales = memo(function WonSales({ months }: { months: WonMonth[]; theme: Theme }) {
   const [selected, setSelected] = useState<string>()
   const detail = months.find(({ month }) => month === selected) ?? months.at(-1)!
+  const styles = getComputedStyle(document.documentElement)
+  const color = (token: string) => styles.getPropertyValue(token).trim()
+  const accent = color('--blue')
+  const surface = color('--surface')
+  const muted = color('--muted')
+  const tooltipInk = color('--chart-tooltip-ink')
+  const border = { color: color('--chart-border') }
   const options: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -59,7 +68,7 @@ function WonSales({ months }: { months: WonMonth[] }) {
         beginAtZero: true,
         suggestedMax: 100,
         ticks: {
-          color: '#46636d',
+          color: muted,
           maxTicksLimit: 5,
           font: { family: 'JetBrains Mono', size: 10 },
           callback: (value) => {
@@ -67,17 +76,19 @@ function WonSales({ months }: { months: WonMonth[] }) {
             return amount >= 1000 ? '$' + compactDollars.format(amount) : axisDollars.format(amount)
           },
         },
-        grid: { color: '#e4ecef' },
+        grid: { color: color('--chart-grid') },
+        border,
       },
       x: {
         offset: true,
         ticks: {
-          color: '#46636d',
+          color: muted,
           maxRotation: 0,
           autoSkip: true,
           font: { family: 'JetBrains Mono', size: 10 },
         },
         grid: { display: false },
+        border,
       },
     },
     onClick: (_event, elements) => {
@@ -85,6 +96,11 @@ function WonSales({ months }: { months: WonMonth[] }) {
     },
     plugins: {
       tooltip: {
+        backgroundColor: color('--chart-tooltip'),
+        titleColor: tooltipInk,
+        bodyColor: tooltipInk,
+        footerColor: tooltipInk,
+        multiKeyBackground: surface,
         callbacks: {
           label: ({ dataIndex }) => {
             const month = months[dataIndex]
@@ -128,15 +144,15 @@ function WonSales({ months }: { months: WonMonth[] }) {
             datasets: [
               {
                 data: months.map(({ value_cents }) => Number(value_cents)),
-                borderColor: '#118ab2',
-                backgroundColor: '#e1f2f8',
+                borderColor: accent,
+                backgroundColor: color('--blue-tint'),
                 fill: true,
                 borderWidth: 3,
                 pointRadius: months.map(({ month }) => (month === detail.month ? 5 : 3.5)),
                 pointBackgroundColor: months.map(({ month }) =>
-                  month === detail.month ? '#118ab2' : '#fff',
+                  month === detail.month ? accent : surface,
                 ),
-                pointBorderColor: '#118ab2',
+                pointBorderColor: accent,
                 pointBorderWidth: 2,
               },
             ],
@@ -145,7 +161,7 @@ function WonSales({ months }: { months: WonMonth[] }) {
       </div>
     </section>
   )
-}
+})
 
 function Funnel({ totals }: { totals: DealTotals }) {
   const max = Math.max(1, ...openStages.map((stage) => Number(totals.stages[stage].value_cents)))
@@ -323,7 +339,7 @@ function RecentActivity({ activities, today }: { activities: Activity[]; today: 
   )
 }
 
-export default function Dashboard() {
+export default function Dashboard({ theme }: { theme: Theme }) {
   const resource = useResource<DashboardData>('/dashboard')
   const today = useToday()
   const lastDate = useRef(today)
@@ -369,7 +385,7 @@ export default function Dashboard() {
             </section>
           </div>
           <div className="dashboard-columns">
-            <WonSales months={data.won_months} />
+            <WonSales months={data.won_months} theme={theme} />
             <FollowUps
               activities={[...data.overdue, ...data.upcoming]}
               today={today}
