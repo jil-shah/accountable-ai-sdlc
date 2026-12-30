@@ -36,6 +36,8 @@ The first launch creates `accountable.db` at the repository root and adds sample
 
 Run `npm run check` before handing off changes. It runs every check and exits with a nonzero status if any fail. Use `npm run check:quick` to skip only the Chrome tests.
 
+The [CI workflow](../.github/workflows/ci.yml) runs on pushes to every branch. It scans Git history and the checkout with Gitleaks before setting up Node.js, uv, and project dependencies. It then runs `npm run check` with the runner's installed Google Chrome and uploads the Playwright HTML report on failure when a report is available.
+
 - Git, EditorConfig, Prettier and Ruff use LF line endings on every platform. Both checks flag CRLF and mixed endings in tracked and non-ignored untracked text files. Run `npm run format` to normalize line endings and apply Prettier and Ruff formatting.
 - ESLint applies the recommended JavaScript, TypeScript, React Hooks and accessibility rules. ESLint and Ruff limit each function to a cyclomatic complexity of 15.
 - TypeScript and ty check the frontend and backend types.
