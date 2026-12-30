@@ -1,0 +1,13 @@
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: Format staged files
+      glob:
+        - "frontend/**/*.{js,mjs,jsx,ts,tsx,css,html,json,md,yml,yaml}"
+        - "backend/**/*.{py,pyi}"
+      run: node scripts/check.mjs --format-staged {staged_files}
+      stage_fixed: true
+    - name: Lint, check types and scan staged changes
+      run: node scripts/check.mjs --pre-commit

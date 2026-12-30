@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/stop.cjs\"",
+            "commandWindows": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trim()+'/.codex/stop.cjs')\"",
+            "statusMessage": "Running npm run check:quick",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/protect-env.cjs\"",
+            "commandWindows": "node -e \"require(require('node:child_process').execFileSync('git',['rev-parse','--show-toplevel']).toString().trim()+'/.codex/protect-env.cjs')\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -42,6 +42,15 @@ Run `npm run check` before handing off changes. It runs every check and exits wi
 - Gitleaks scans Git history, staged changes and the working tree, including untracked source files. The working tree scan allows the local, Git-ignored `.env` and skips generated dependencies, caches and build output.
 - pytest measures backend coverage including branches. Vitest checks frontend statements, branches, functions and lines. Each threshold is 80%. Browser tests do not contribute to coverage.
 
+## Git and Codex hooks
+
+During local setup, `npm ci` installs [Lefthook](../lefthook.yml). Run `npx lefthook install` to reinstall it. Before a commit, Lefthook formats staged frontend and Python files and stages the fixes. It then runs ESLint, Ruff, TypeScript, ty and a Gitleaks scan of staged changes. Tests stay out of the commit hook.
+
+In a trusted checkout, open `/hooks` in the Codex CLI and review and trust both [project hooks](../.codex/hooks.json). Codex skips untrusted hooks.
+
+- `Stop` runs `npm run check:quick` at the end of a turn. A failure sends the diagnostics back to Codex for one correction. The next stop proceeds without running the hook again.
+- `PreToolUse` denies patches targeting `.env`, explicit file operations on that path and shell commands that mention it, except for simple reads. It allows `.env.example`. This check inspects tool arguments. It cannot prevent an arbitrary program from computing a path or writing indirectly.
+
 ## Run the tests
 
 ```sh
