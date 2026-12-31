@@ -55,6 +55,12 @@ In a trusted checkout, open `/hooks` in the Codex CLI and review and trust both 
 - `Stop` runs `npm run check:quick` at the end of a turn. A failure sends the diagnostics back to Codex for one correction. The next stop proceeds without running the hook again.
 - `PreToolUse` denies patches targeting `.env`, explicit file operations on that path and shell commands that mention it, except for simple reads. It allows `.env.example`. This check inspects tool arguments. It cannot prevent an arbitrary program from computing a path or writing indirectly.
 
+## Codex project subagents
+
+Both agents run on GPT-6.2 Sol with medium reasoning. Ask Codex to use `reviewer` to review branch changes against the [review checklist](REVIEW.md) and report findings by severity using read-only commands.
+
+With Accountable running, ask Codex to use `ui-check` to inspect the pages in light and dark mode against the spec and brand skill. The [project configuration](../.codex/config.toml) connects Playwright MCP. The agent reports issues and saves screenshots under the Git-ignored `.playwright-mcp/` directory.
+
 ## Run the tests
 
 ```sh
