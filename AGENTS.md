@@ -19,4 +19,4 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Run `npm run check` from the repository root before handing off changes. It checks formatting, lint rules, complexity, types and secrets, then runs `npm test` with pytest, Vitest and Playwright in desktop Google Chrome. Both unit test suites must reach 80% coverage. Any failing check fails the command.
 
-Use `npm run check:quick` during development to skip only Playwright. Use `npm run format` to apply Prettier and Ruff formatting.
+CI runs `npm run check:quick`, which skips Playwright. Use the same command for quick checks during development and run the full check locally before merging. Use `npm run format` to apply Prettier and Ruff formatting.

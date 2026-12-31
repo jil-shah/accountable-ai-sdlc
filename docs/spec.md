@@ -136,7 +136,7 @@ The JSON API supports listing, creating, reading, editing and deleting records a
 
 ## Verification
 
-Run `npm test` from the repository root for pytest, Vitest and Playwright in desktop Google Chrome. Tests use separate databases. A desktop walkthrough checks the following workflows.
+CI runs `npm run check:quick` with the pytest and Vitest suites. Run `npm run check` locally before merging to include Playwright in desktop Google Chrome. Run `npm test` from the repository root to run all three test suites directly. Tests use separate databases. A desktop walkthrough checks the following workflows.
 
 1. Start offline after setup and inspect all five sections, local fonts and sample records. Compare the light-mode Dashboard and Pipeline at desktop and laptop widths with Follow-up Desk.
 2. Create, search, sort, filter, edit and delete records. Check relationship constraints, confirmation messages and persistence across a refresh and restart.
